@@ -6,9 +6,9 @@ Aplikacja służąca do sortowania zbiorów danych różnymi algorytmami. Ma pom
 - Jakub Zdzierak
 - Kacper Skowroński
 - Jan Sikora
-- Aleksander Nowicki (Proxy Product Owner)
+- Aleksander Nowicki
 
 ## Linki
 - [Planowanie sprintu](https://io-labs-e2bc7d.netlify.app/08-sprint-planning/49d483076c361293e4870b3f43c03324.html#planowanie-zakresu-sprintu)
 - [Zasady punktowania dla sprintu 1](https://docs.google.com/spreadsheets/d/e/2PACX-1vTn6j3M8pmGEzrsQk8mXse7lVHUdhYWkfxbkQiYI23rBtwM4N3bWw0qtupW-gesfCkcYasnZ-eEXl-F/pubhtml)
-- [Nasz plan dla sprintu 1](https://docs.google.com/spreadsheets/d/1KIAF_SscIV_LJXt3PrXr8HG-q0kZI0p4/edit?usp=sharing&ouid=111902390768541097797&rtpof=true&sd=true) (read-only)
+- [Nasz plan dla sprintu 1](https://docs.google.com/spreadsheets/d/1I3q4bnVQuy9JOPVRqIYRd4Ogg8Mc92mv/edit?usp=sharing&ouid=111902390768541097797&rtpof=true&sd=true)
