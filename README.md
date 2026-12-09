@@ -2,6 +2,41 @@
 
 Aplikacja służąca do sortowania zbiorów danych różnymi algorytmami. Ma pomóc użytkownikowi w ocenie, która metoda może się najlepiej sprawdzić w konkretnych przypadkach oraz, oczywiście, w uporządkowaniu danych. Dane liczbowe są sortowane standardowo, natomiast tekstowe - leksykograficznie. Należy zaimplementować co najmniej 6 różnych metod sortowania. Aplikacja będzie dostępna poprzez GUI, a także jako zdalne API, dzięki czemu można zintegrować z istniejącymi narzędziami.
 
+## Format JSON API sortowania
+
+Żądanie opisuje wspólny zbiór danych oraz listę nazw algorytmów, które mają go
+posortować (`SortRequest`). Pole `data` zawiera liczby lub teksty; w jednym
+żądaniu należy używać jednego rodzaju danych. Nazwy algorytmów zostaną ustalone
+przy implementacji algorytmów; poniższe nazwy są przykładowe.
+
+```json
+{
+  "data": [3, 1, 2],
+  "algorithms": ["bubble", "quick"]
+}
+```
+
+Odpowiedź (`SortResponse`) zawiera jeden posortowany zbiór `data` oraz listę
+`timings` z nazwą i czasem każdego algorytmu (`AlgorithmTiming`). Czas `timeMs`
+jest podany w milisekundach, z częścią ułamkową dla pomiarów poniżej 1 ms.
+Kolejność pomiarów odpowiada kolejności algorytmów w żądaniu. Każdy algorytm
+powinien otrzymać osobną kopię tych samych danych wejściowych.
+
+```json
+{
+  "data": [1, 2, 3],
+  "timings": [
+    { "algorithm": "bubble", "timeMs": 0.125 },
+    { "algorithm": "quick", "timeMs": 0.042 }
+  ]
+}
+```
+
+Dla tekstów pole `data` może mieć np. wartość `["kot", "ala", "dom"]`,
+a w odpowiedzi `["ala", "dom", "kot"]`. Liczby są sortowane rosnąco,
+a teksty leksykograficznie. DTO definiują format wymiany danych; kontroler,
+uruchamianie algorytmów oraz obsługa błędów są osobnymi zadaniami.
+
 ## Skład zespołu:
 - Jakub Zdzierak
 - Kacper Skowroński
