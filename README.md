@@ -34,8 +34,25 @@ powinien otrzymać osobną kopię tych samych danych wejściowych.
 
 Dla tekstów pole `data` może mieć np. wartość `["kot", "ala", "dom"]`,
 a w odpowiedzi `["ala", "dom", "kot"]`. Liczby są sortowane rosnąco,
-a teksty leksykograficznie. DTO definiują format wymiany danych; kontroler,
-uruchamianie algorytmów oraz obsługa błędów są osobnymi zadaniami.
+a teksty leksykograficznie.
+
+## Endpoint sortowania
+
+`POST /api/sort` przyjmuje i zwraca `application/json` w powyższym formacie.
+Pomiar czasu obejmuje wyłącznie wywołanie algorytmu, bez kopiowania danych
+i serializacji JSON.
+
+Implementacje algorytmów powinny implementować interfejs `SortingAlgorithm`
+w pakiecie `logic` i być zarejestrowane jako beany Spring (np. przez
+`@Component`). Metoda `getName()` określa unikalną nazwę używaną w żądaniu,
+a `sort(data, comparator)` sortuje otrzymaną listę w miejscu za pomocą
+przekazanego komparatora. Implementacje muszą umożliwiać równoległe
+wywołania, np. przechowując stan sortowania tylko w zmiennych lokalnych.
+
+Planowane nazwy to `bubble`, `insertion`, `selection`, `merge`, `quick`
+i `heap`. Obecnie nie ma implementacji tych algorytmów; endpoint uruchamia
+wyłącznie zarejestrowane implementacje. Testy korzystają z implementacji
+testowych. Obsługa błędów HTTP 400 z komunikatem JSON jest zadaniem #11.
 
 ## Skład zespołu:
 - Jakub Zdzierak
