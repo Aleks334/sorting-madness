@@ -76,7 +76,6 @@ class SortValidationTest {
             for (String data : new String[]{"[3,-1,2.5]", "[\"kot\",\"ala\"]"}) {
                 mvc.perform(post("/api/sort").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"data\":" + data + ",\"algorithms\":" + selected + "}"))
-                        // Valid requests reach the pending sorting integration, not the error handler.
                         .andExpect(status().isNotImplemented());
             }
         }
