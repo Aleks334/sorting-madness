@@ -18,7 +18,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 class ObjectPropertyExtractorTest {
 
-    /** Tworzy obiekt tak, jak zdeserializowałby go JSON: mapa, w której wartość może być null. */
     private static Map<String, Object> person(String name, Object age) {
         Map<String, Object> person = new LinkedHashMap<>();
         person.put("name", name);
@@ -39,7 +38,7 @@ class ObjectPropertyExtractorTest {
         return Stream.of(Double.NaN, Double.POSITIVE_INFINITY, Float.NaN, Float.NEGATIVE_INFINITY);
     }
 
-    // --- poprawne dane ---
+
 
     @Test
     void extractsNumbersInInputOrder() {
