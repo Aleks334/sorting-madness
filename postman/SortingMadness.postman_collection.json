@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Sorting Madness API",
-    "description": "Four API usage examples. Import into Postman and set baseUrl if the server is not at http://localhost:8080. The first three requests are valid and currently return HTTP 501 while sorting integration is pending. The mixed-data example returns HTTP 400 with a JSON message. Edge cases are covered by unit tests.",
+    "description": "Four API usage examples. Import into Postman and set baseUrl if the server is not at http://localhost:8080. The first three requests return HTTP 200 with one sorted data array and per-algorithm timings in milliseconds. The mixed-data example returns HTTP 400 with a JSON message. Edge cases are covered by unit tests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
