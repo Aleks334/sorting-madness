@@ -27,7 +27,9 @@ public class SortController {
      * Przyjmuje i sprawdza dane oraz nazwy algorytmów z żądania JSON.
      *
      * <p>Zbiór danych musi być niepusty i zawierać wyłącznie liczby skończone
-     * albo wyłącznie teksty, bez elementów null. Należy wybrać od jednej do
+     * albo wyłącznie niepuste teksty, bez elementów null. Teksty złożone wyłącznie
+     * z białych znaków są niedozwolone. Różne typy liczbowe mogą występować razem.
+     * Należy wybrać od jednej do
      * sześciu różnych nazw algorytmów. Błędny JSON lub nieczytelna treść
      * żądania powoduje odpowiedź HTTP 400 przed wywołaniem tej metody.</p>
      *

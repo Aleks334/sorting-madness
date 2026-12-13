@@ -6,7 +6,9 @@ import java.util.List;
  * Żądanie JSON sortowania jednego zbioru danych wybranymi algorytmami.
  *
  * <p>Tablica {@code data} musi zawierać wyłącznie liczby skończone albo wyłącznie
- * teksty, bez wartości null i mieszania typów. Tablica {@code algorithms}
+ * niepuste teksty, bez wartości null i mieszania typów. Teksty złożone wyłącznie
+ * z białych znaków są niedozwolone. Różne typy liczbowe mogą występować razem.
+ * Tablica {@code algorithms}
  * wskazuje od jednej do sześciu różnych nazw z uwzględnieniem wielkości liter:
  * {@code bubble}, {@code insertion}, {@code selection}, {@code merge},
  * {@code quick} i {@code heap}.</p>

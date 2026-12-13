@@ -48,6 +48,26 @@ class SortRequestValidatorTest {
     }
 
     @Test
+    void rejectsEmptyAndWhitespaceOnlyTextValues() {
+        for (String value : List.of("", " ", "\t", "\n", "\u2003")) {
+            assertInvalid(new SortRequest(List.of(value), List.of("bubble")),
+                    "Text values must not be blank");
+            assertInvalid(new SortRequest(List.of("ala", value), List.of("bubble")),
+                    "Text values must not be blank");
+        }
+    }
+
+    @Test
+    void acceptsNonblankTextWithoutTrimmingIt() {
+        List<Object> data = List.of(" ala ", "kot dom", "10");
+        SortRequest request = new SortRequest(data, List.of("bubble"));
+
+        assertDoesNotThrow(() -> SortRequestValidator.validate(request));
+
+        assertEquals(List.of(" ala ", "kot dom", "10"), request.getData());
+    }
+
+    @Test
     void rejectsMissingEmptyOrTooManyAlgorithms() {
         List<String> tooMany = new ArrayList<>(ALGORITHMS);
         tooMany.add("bubble");
@@ -61,7 +81,7 @@ class SortRequestValidatorTest {
     void rejectsUnknownBlankNullAndWrongCaseAlgorithmNames() {
         for (String name : Arrays.asList("unknown", "", " ", null, "Bubble", " quick")) {
             assertInvalid(new SortRequest(List.of(1), Collections.singletonList(name)),
-                    "Algorithm names must be: bubble, insertion, selection, merge, quick or heap");
+                    "Algorithm names must be: bubble, insertion, selection, merge, quick, heap");
         }
     }
 
