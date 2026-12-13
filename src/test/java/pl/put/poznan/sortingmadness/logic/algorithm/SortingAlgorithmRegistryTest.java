@@ -44,28 +44,13 @@ class SortingAlgorithmRegistryTest {
     }
 
     @Test
-    void selectedAlgorithmSortsData() {
-        SortingAlgorithmRegistry registry = new SortingAlgorithmRegistry(List.of(bubble));
-        List<Integer> data = new ArrayList<>(List.of(3, 1, 2));
-
-        registry.get("bubble").sort(data, Comparator.naturalOrder());
-
-        assertEquals(List.of(1, 2, 3), data);
-    }
-
-    @Test
-    void throwsForUnknownName() {
+    void throwsForUnknownOrNullName() {
         SortingAlgorithmRegistry registry = new SortingAlgorithmRegistry(List.of(bubble));
 
         UnknownAlgorithmException exception =
                 assertThrows(UnknownAlgorithmException.class, () -> registry.get("bogosort"));
         assertEquals("Unknown sorting algorithm: bogosort", exception.getMessage());
         assertFalse(registry.contains("bogosort"));
-    }
-
-    @Test
-    void throwsForNullName() {
-        SortingAlgorithmRegistry registry = new SortingAlgorithmRegistry(List.of(bubble));
 
         assertThrows(UnknownAlgorithmException.class, () -> registry.get(null));
         assertFalse(registry.contains(null));
@@ -94,18 +79,10 @@ class SortingAlgorithmRegistryTest {
     }
 
     @Test
-    void worksWithoutAlgorithms() {
-        SortingAlgorithmRegistry registry = new SortingAlgorithmRegistry(List.of());
-
-        assertTrue(registry.getAvailableNames().isEmpty());
-        assertThrows(UnknownAlgorithmException.class, () -> registry.get("bubble"));
-    }
-
-    @Test
     void listsAvailableNamesSorted() {
         SortingAlgorithmRegistry registry = new SortingAlgorithmRegistry(List.of(quick, bubble));
-        
-        assertEquals(List.of("bubble", "quick"), new ArrayList<>(registry.getAvailableNames()));  
+
+        assertEquals(List.of("bubble", "quick"), new ArrayList<>(registry.getAvailableNames()));
     }
 
     @Test

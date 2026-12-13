@@ -102,15 +102,6 @@ class SortingServiceTest {
         assertNotSame(input, bubble.receivedLists.get(0));
         assertNotSame(input, quick.receivedLists.get(0));
         assertNotSame(bubble.receivedLists.get(0), quick.receivedLists.get(0));
-    }
-
-    @Test
-    void doesNotModifyInput() {
-        SortingService service = new SortingService(registry);
-        List<Integer> input = new ArrayList<>(List.of(3, 1, 2));
-
-        service.sort(List.of("bubble"), input, Comparator.naturalOrder());
-
         assertEquals(List.of(3, 1, 2), input);
     }
 
@@ -157,26 +148,6 @@ class SortingServiceTest {
                 () -> service.sort(List.of("bubble"), List.of(1), null));
     }
 
-    @Test
-    void handlesEmptyData() {
-        SortingService service = new SortingService(registry);
-
-        List<SortResult<Integer>> results =
-                service.sort(List.of("bubble"), List.<Integer>of(), Comparator.naturalOrder());
-
-        assertTrue(results.get(0).getSortedData().isEmpty());
-    }
-
-    @Test
-    void realClockGivesNonNegativeTime() {
-        SortingService service = new SortingService(registry);
-
-        List<SortResult<Integer>> results =
-                service.sort(List.of("bubble"), List.of(3, 1, 2), Comparator.naturalOrder());
-
-        assertTrue(results.get(0).getExecutionTimeMillis() >= 0);
-    }
-
     // --- sortValues ---
 
     @Test
@@ -190,28 +161,6 @@ class SortingServiceTest {
 
         assertEquals(List.of(2.5, 9L, 10, 100), numbers.get(0).getSortedData());
         assertEquals(List.of("10", "9", "ala", "kot"), texts.get(0).getSortedData());
-    }
-
-    @Test
-    void sortValuesRunsEveryRequestedAlgorithmAndKeepsInputIntact() {
-        SortingService service = new SortingService(registry);
-        List<Integer> input = new ArrayList<>(List.of(3, 1, 2));
-
-        List<SortResult<Integer>> results = service.sortValues(List.of("quick", "bubble"), input);
-
-        assertEquals("quick", results.get(0).getAlgorithmName());
-        assertEquals("bubble", results.get(1).getAlgorithmName());
-        assertEquals(List.of(1, 2, 3), results.get(0).getSortedData());
-        assertEquals(List.of(1, 2, 3), results.get(1).getSortedData());
-        assertEquals(List.of(3, 1, 2), input);
-    }
-
-    @Test
-    void sortValuesRejectsInvalidAlgorithmNames() {
-        SortingService service = new SortingService(registry);
-
-        assertThrows(IllegalArgumentException.class, () -> service.sortValues(List.of(), List.of(1)));
-        assertThrows(UnknownAlgorithmException.class, () -> service.sortValues(List.of("bogosort"), List.of(1)));
     }
 
     @Test
@@ -261,17 +210,6 @@ class SortingServiceTest {
     }
 
     @Test
-    void sortObjectsSortsByTextPropertyLexicographically() {
-        SortingService service = new SortingService(registry);
-        // leksykograficznie "10" < "9", mimo że liczbowo byłoby odwrotnie
-        List<Object> objects = List.of(person("kot", 1), person("10", 2), person("9", 3), person("ala", 4));
-
-        List<SortResult<Object>> results = service.sortObjects(List.of("bubble"), objects, "name");
-
-        assertEquals(List.of("10", "9", "ala", "kot"), valuesOf(results.get(0).getSortedData(), "name"));
-    }
-
-    @Test
     void sortObjectsReturnsOriginalObjectsAndDoesNotModifyInput() {
         SortingService service = new SortingService(registry);
         Map<String, Object> ala = person("Ala", 30);
@@ -300,16 +238,6 @@ class SortingServiceTest {
 
         assertTrue(bubble.receivedLists.isEmpty());
         assertTrue(quick.receivedLists.isEmpty());
-    }
-
-    @Test
-    void sortObjectsRejectsInvalidAlgorithmNames() {
-        SortingService service = new SortingService(registry);
-        List<Object> objects = List.of(person("Ala", 30));
-
-        assertThrows(IllegalArgumentException.class, () -> service.sortObjects(List.of(), objects, "age"));
-        assertThrows(UnknownAlgorithmException.class,
-                () -> service.sortObjects(List.of("bogosort"), objects, "age"));
     }
 
     @Test

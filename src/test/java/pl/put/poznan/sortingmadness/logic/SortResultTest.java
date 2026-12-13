@@ -19,13 +19,6 @@ class SortResultTest {
     }
 
     @Test
-    void convertsNanosToFractionalMillis() {
-        SortResult<Integer> result = new SortResult<>("quick", List.of(), 2_500_000L);
-
-        assertEquals(2.5, result.getExecutionTimeMillis());
-    }
-
-    @Test
     void subMillisecondTimeIsNotRoundedToZero() {
         SortResult<Integer> result = new SortResult<>("quick", List.of(), 1_500L);
 

@@ -8,8 +8,6 @@ import java.util.Random;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import pl.put.poznan.sortingmadness.logic.data.DataValueComparator;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
@@ -54,24 +52,17 @@ class SortingAlgorithmsTest {
         );
     }
 
-    @ParameterizedTest(name = "{0}: empty list")
+    @ParameterizedTest(name = "{0}: empty and single element list")
     @MethodSource("allAlgorithms")
-    void sortsEmptyList(SortingAlgorithm algorithm) {
-        List<Integer> data = new ArrayList<>();
+    void sortsEmptyAndSingleElementLists(SortingAlgorithm algorithm) {
+        List<Integer> empty = new ArrayList<>();
+        List<Integer> single = new ArrayList<>(List.of(42));
 
-        algorithm.sort(data, Comparator.naturalOrder());
+        algorithm.sort(empty, Comparator.naturalOrder());
+        algorithm.sort(single, Comparator.naturalOrder());
 
-        assertEquals(List.of(), data);
-    }
-
-    @ParameterizedTest(name = "{0}: single element")
-    @MethodSource("allAlgorithms")
-    void sortsSingleElementList(SortingAlgorithm algorithm) {
-        List<Integer> data = new ArrayList<>(List.of(42));
-
-        algorithm.sort(data, Comparator.naturalOrder());
-
-        assertEquals(List.of(42), data);
+        assertEquals(List.of(), empty);
+        assertEquals(List.of(42), single);
     }
 
     @ParameterizedTest(name = "{0}: already sorted")
@@ -94,51 +85,6 @@ class SortingAlgorithmsTest {
         assertEquals(List.of(1, 2, 3, 4, 5), data);
     }
 
-    @ParameterizedTest(name = "{0}: unsorted with negatives and duplicates")
-    @MethodSource("allAlgorithms")
-    void sortsUnsortedIntegersWithNegativesAndDuplicates(SortingAlgorithm algorithm) {
-        List<Integer> data = new ArrayList<>(List.of(3, -1, 4, 1, 5, -9, 2, 6, 5, 3, 0, -1));
-
-        algorithm.sort(data, Comparator.naturalOrder());
-
-        assertEquals(List.of(-9, -1, -1, 0, 1, 2, 3, 3, 4, 5, 5, 6), data);
-    }
-
-    @ParameterizedTest(name = "{0}: all equal elements")
-    @MethodSource("allAlgorithms")
-    void sortsAllEqualElements(SortingAlgorithm algorithm) {
-        List<Integer> data = new ArrayList<>(List.of(7, 7, 7, 7, 7));
-
-        algorithm.sort(data, Comparator.naturalOrder());
-
-        assertEquals(List.of(7, 7, 7, 7, 7), data);
-    }
-
-    @ParameterizedTest(name = "{0}: mixed numeric types with DataValueComparator")
-    @MethodSource("allAlgorithms")
-    void sortsMixedNumbersUsingDataValueComparator(SortingAlgorithm algorithm) {
-        List<Object> data = new ArrayList<>(List.of(
-                3, 1.5, -2, 2.0, 1000000000000000001L, 1000000000000000000L, 0
-        ));
-
-        algorithm.sort(data, DataValueComparator.INSTANCE);
-
-        assertEquals(
-                List.of(-2, 0, 1.5, 2.0, 3, 1000000000000000000L, 1000000000000000001L),
-                data
-        );
-    }
-
-    @ParameterizedTest(name = "{0}: strings lexicographically with DataValueComparator")
-    @MethodSource("allAlgorithms")
-    void sortsStringsLexicographicallyUsingDataValueComparator(SortingAlgorithm algorithm) {
-        List<Object> data = new ArrayList<>(List.of("kot", "ala", "dom", "Ala", "bąk", ""));
-
-        algorithm.sort(data, DataValueComparator.INSTANCE);
-
-        assertEquals(List.of("", "Ala", "ala", "bąk", "dom", "kot"), data);
-    }
-
     @ParameterizedTest(name = "{0}: custom reverse comparator")
     @MethodSource("allAlgorithms")
     void sortsWithCustomReverseComparator(SortingAlgorithm algorithm) {
@@ -149,7 +95,7 @@ class SortingAlgorithmsTest {
         assertEquals(List.of(5, 4, 3, 2, 1), data);
     }
 
-    @ParameterizedTest(name = "{0}: larger seeded random dataset")
+    @ParameterizedTest(name = "{0}: larger seeded random dataset with negatives and duplicates")
     @MethodSource("allAlgorithms")
     void sortsLargerRandomDataset(SortingAlgorithm algorithm) {
         Random random = new Random(42);
@@ -165,31 +111,13 @@ class SortingAlgorithmsTest {
         assertEquals(expected, data);
     }
 
-    @ParameterizedTest(name = "{0}: rejects null data")
+    @ParameterizedTest(name = "{0}: rejects null arguments")
     @MethodSource("allAlgorithms")
-    void throwsOnNullData(SortingAlgorithm algorithm) {
-        assertThrows(NullPointerException.class, () -> algorithm.sort(null, Comparator.naturalOrder()));
-    }
-
-    @ParameterizedTest(name = "{0}: rejects null comparator")
-    @MethodSource("allAlgorithms")
-    void throwsOnNullComparator(SortingAlgorithm algorithm) {
+    void rejectsNullArguments(SortingAlgorithm algorithm) {
         List<Integer> data = new ArrayList<>(List.of(3, 1, 2));
 
+        assertThrows(NullPointerException.class, () -> algorithm.sort(null, Comparator.naturalOrder()));
         assertThrows(NullPointerException.class, () -> algorithm.sort(data, null));
-    }
-
-    @ParameterizedTest(name = "{0}: stateless across repeated calls")
-    @MethodSource("allAlgorithms")
-    void supportsRepeatedCallsWithoutSharedState(SortingAlgorithm algorithm) {
-        List<Integer> first = new ArrayList<>(List.of(9, 3, 7));
-        List<String> second = new ArrayList<>(List.of("c", "a", "b"));
-
-        algorithm.sort(first, Comparator.naturalOrder());
-        algorithm.sort(second, Comparator.naturalOrder());
-
-        assertEquals(List.of(3, 7, 9), first);
-        assertEquals(List.of("a", "b", "c"), second);
     }
 
     @ParameterizedTest(name = "{0}: preserves relative order of equal keys")

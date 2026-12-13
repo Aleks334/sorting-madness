@@ -33,9 +33,6 @@ import org.springframework.stereotype.Service;
  * wybranej własności. Obie metody walidują dane przed uruchomieniem algorytmów, a potem
  * delegują do {@link #sort(List, List, Comparator)}.</p>
  *
- * <p>Pomiar to pojedynczy czas zegarowy ({@link System#nanoTime()}) bez rozgrzewki JIT,
- * więc jest orientacyjny - nadaje się do porównania algorytmów w obrębie jednego wywołania,
- * a nie jako dokładny benchmark.</p>
  */
 @Service
 public class SortingService {

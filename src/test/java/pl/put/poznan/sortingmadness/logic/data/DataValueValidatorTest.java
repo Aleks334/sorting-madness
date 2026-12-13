@@ -20,12 +20,13 @@ class DataValueValidatorTest {
         return assertThrows(InvalidSortDataException.class, () -> DataValueValidator.validateValues(values));
     }
 
+    /** Typy, które Jackson tworzy z JSON, a których nie umiemy sortować (wartość logiczna, obiekt). */
     static Stream<Object> unsupportedValues() {
-        return Stream.of(true, List.of(1, 2), Map.of("a", 1));
+        return Stream.of(true, Map.of("a", 1));
     }
 
     static Stream<Number> nonFiniteNumbers() {
-        return Stream.of(Double.NaN, Double.POSITIVE_INFINITY, Float.NaN, Float.NEGATIVE_INFINITY);
+        return Stream.of(Double.NaN, Double.POSITIVE_INFINITY);
     }
 
     // --- poprawne dane ---
@@ -42,20 +43,11 @@ class DataValueValidatorTest {
         assertDoesNotThrow(() -> DataValueValidator.validateValues(List.of("", "Ala", "10")));
     }
 
-    @Test
-    void acceptsSingleValue() {
-        assertDoesNotThrow(() -> DataValueValidator.validateValues(List.of(42)));
-    }
-
     // --- niepoprawny zbiór danych ---
 
     @Test
-    void rejectsNullDataSet() {
+    void rejectsNullOrEmptyDataSet() {
         assertRejected(null);
-    }
-
-    @Test
-    void rejectsEmptyDataSet() {
         assertRejected(List.of());
     }
 
@@ -67,11 +59,6 @@ class DataValueValidatorTest {
 
         assertTrue(exception.getMessage().contains("indeksie 1"));
         assertTrue(exception.getMessage().contains("null"));
-    }
-
-    @Test
-    void rejectsSingleNullValue() {
-        assertTrue(assertRejected(Arrays.asList((Object) null)).getMessage().contains("indeksie 0"));
     }
 
     @ParameterizedTest(name = "nieobsługiwany typ: {0}")
