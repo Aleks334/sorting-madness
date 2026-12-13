@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.LongSupplier;
@@ -17,6 +18,10 @@ import org.springframework.stereotype.Service;
  * <p>Każdy algorytm dostaje własną kopię danych wejściowych, więc wszystkie sortują
  * identyczne, nieposortowane dane, a lista przekazana przez wywołującego nie jest modyfikowana.
  * Kopiowanie odbywa się poza mierzonym odcinkiem.</p>
+ *
+ * <p>Klasa jest fasadą domeny dla warstwy REST: {@link #sortValues(List, List)} sortuje proste
+ * zbiory liczb albo tekstów, a {@link #sortObjects(List, List, String)} listy obiektów według
+ * wybranej własności. Obie metody delegują do {@link #sort(List, List, Comparator)}.</p>
  *
  * <p>Pomiar to pojedynczy czas zegarowy ({@link System#nanoTime()}) bez rozgrzewki JIT,
  * więc jest orientacyjny - nadaje się do porównania algorytmów w obrębie jednego wywołania,
@@ -86,6 +91,52 @@ public class SortingService {
             results.add(sortTimed(algorithm, data, comparator));
         }
         return results;
+    }
+
+    /**
+     * Sortuje prosty (jednowymiarowy) zbiór danych: same liczby albo same teksty.
+     *
+     * <p>Liczby są porównywane numerycznie, a teksty leksykograficznie
+     * (zob. {@link DataValueComparator}). Na razie metoda nie waliduje danych ponad to,
+     * co robi {@link #sort(List, List, Comparator)}.</p>
+     *
+     * @param algorithmNames nazwy algorytmów bez powtórzeń
+     * @param values dane do posortowania (nie są modyfikowane)
+     * @param <T> typ elementów listy
+     * @return wyniki w kolejności podanych nazw
+     * @throws IllegalArgumentException gdy lista nazw jest {@code null}, pusta lub zawiera powtórzenia
+     * @throws UnknownAlgorithmException gdy którakolwiek nazwa nie istnieje w rejestrze
+     */
+    public <T> List<SortResult<T>> sortValues(List<String> algorithmNames, List<T> values) {
+        return sort(algorithmNames, values, DataValueComparator.INSTANCE);
+    }
+
+    /**
+     * Sortuje listę obiektów według wartości wskazanej własności.
+     *
+     * <p>Zanim ruszy jakikolwiek algorytm, dane i nazwa własności są walidowane przez
+     * {@link ObjectPropertyExtractor}, więc błąd w danych nie wyjdzie dopiero w trakcie
+     * sortowania. Obiekty są porównywane po wartości własności (liczby numerycznie, teksty
+     * leksykograficznie). Przy równych wartościach kolejność zależy od algorytmu: stabilne
+     * zachowują kolejność z wejścia, niestabilne nie muszą.</p>
+     *
+     * @param algorithmNames nazwy algorytmów bez powtórzeń
+     * @param objects obiekty do posortowania, każdy jako {@link Map} (nie są modyfikowane)
+     * @param property nazwa własności, według której sortujemy
+     * @return wyniki w kolejności podanych nazw; elementy to oryginalne obiekty z wejścia
+     * @throws InvalidObjectDataException gdy zbiór danych lub nazwa własności są niepoprawne
+     * @throws IllegalArgumentException gdy lista nazw jest {@code null}, pusta lub zawiera powtórzenia
+     * @throws UnknownAlgorithmException gdy którakolwiek nazwa nie istnieje w rejestrze
+     */
+    public List<SortResult<Object>> sortObjects(
+            List<String> algorithmNames, List<?> objects, String property) {
+        ObjectPropertyExtractor.extractValues(objects, property);
+
+        // rzutowanie jest bezpieczne: ObjectPropertyExtractor sprawdził, że każdy element to Map
+        Comparator<Object> byProperty = (first, second) -> DataValueComparator.INSTANCE.compare(
+                ((Map<?, ?>) first).get(property), ((Map<?, ?>) second).get(property));
+
+        return sort(algorithmNames, new ArrayList<Object>(objects), byProperty);
     }
 
     private <T> SortResult<T> sortTimed(
