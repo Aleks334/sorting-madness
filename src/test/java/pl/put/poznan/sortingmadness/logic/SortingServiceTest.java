@@ -4,11 +4,16 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Random;
 import java.util.function.LongSupplier;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
@@ -158,5 +163,150 @@ class SortingServiceTest {
                 service.sort(List.of("bubble"), List.of(3, 1, 2), Comparator.naturalOrder());
 
         assertTrue(results.get(0).getExecutionTimeMillis() >= 0);
+    }
+
+    // --- sortValues ---
+
+    @Test
+    void sortValuesSortsNumbersNumericallyAndTextsLexicographically() {
+        SortingService service = new SortingService(registry);
+
+        List<SortResult<Object>> numbers =
+                service.sortValues(List.of("bubble"), List.<Object>of(10, 2.5, 9L, 100));
+        List<SortResult<Object>> texts =
+                service.sortValues(List.of("bubble"), List.<Object>of("kot", "10", "9", "ala"));
+
+        assertEquals(List.of(2.5, 9L, 10, 100), numbers.get(0).getSortedData());
+        assertEquals(List.of("10", "9", "ala", "kot"), texts.get(0).getSortedData());
+    }
+
+    @Test
+    void sortValuesRunsEveryRequestedAlgorithmAndKeepsInputIntact() {
+        SortingService service = new SortingService(registry);
+        List<Integer> input = new ArrayList<>(List.of(3, 1, 2));
+
+        List<SortResult<Integer>> results = service.sortValues(List.of("quick", "bubble"), input);
+
+        assertEquals("quick", results.get(0).getAlgorithmName());
+        assertEquals("bubble", results.get(1).getAlgorithmName());
+        assertEquals(List.of(1, 2, 3), results.get(0).getSortedData());
+        assertEquals(List.of(1, 2, 3), results.get(1).getSortedData());
+        assertEquals(List.of(3, 1, 2), input);
+    }
+
+    @Test
+    void sortValuesRejectsInvalidAlgorithmNames() {
+        SortingService service = new SortingService(registry);
+
+        assertThrows(IllegalArgumentException.class, () -> service.sortValues(List.of(), List.of(1)));
+        assertThrows(UnknownAlgorithmException.class, () -> service.sortValues(List.of("bogosort"), List.of(1)));
+    }
+
+    // --- sortObjects ---
+
+    private static Map<String, Object> person(String name, Object age) {
+        Map<String, Object> person = new LinkedHashMap<>();
+        person.put("name", name);
+        person.put("age", age);
+        return person;
+    }
+
+    private static List<Object> valuesOf(List<Object> objects, String property) {
+        List<Object> values = new ArrayList<>();
+        for (Object object : objects) {
+            values.add(((Map<?, ?>) object).get(property));
+        }
+        return values;
+    }
+
+    @Test
+    void sortObjectsSortsByNumericProperty() {
+        SortingService service = new SortingService(registry);
+        List<Object> objects = List.of(person("a", 10), person("b", 9), person("c", 100), person("d", 2));
+
+        List<SortResult<Object>> results = service.sortObjects(List.of("bubble", "quick"), objects, "age");
+
+        assertEquals(2, results.size());
+        for (SortResult<Object> result : results) {
+            assertEquals(List.of("d", "b", "a", "c"), valuesOf(result.getSortedData(), "name"));
+        }
+    }
+
+    @Test
+    void sortObjectsSortsByTextPropertyLexicographically() {
+        SortingService service = new SortingService(registry);
+        // leksykograficznie "10" < "9", mimo że liczbowo byłoby odwrotnie
+        List<Object> objects = List.of(person("kot", 1), person("10", 2), person("9", 3), person("ala", 4));
+
+        List<SortResult<Object>> results = service.sortObjects(List.of("bubble"), objects, "name");
+
+        assertEquals(List.of("10", "9", "ala", "kot"), valuesOf(results.get(0).getSortedData(), "name"));
+    }
+
+    @Test
+    void sortObjectsReturnsOriginalObjectsAndDoesNotModifyInput() {
+        SortingService service = new SortingService(registry);
+        Map<String, Object> ala = person("Ala", 30);
+        Map<String, Object> ola = person("Ola", 25);
+        List<Object> objects = new ArrayList<>(List.of(ala, ola));
+
+        List<SortResult<Object>> results = service.sortObjects(List.of("bubble"), objects, "age");
+
+        assertSame(ola, results.get(0).getSortedData().get(0));
+        assertSame(ala, results.get(0).getSortedData().get(1));
+        assertSame(ala, objects.get(0));
+        assertSame(ola, objects.get(1));
+    }
+
+    @Test
+    void sortObjectsFailsOnInvalidDataBeforeAnyAlgorithmRuns() {
+        SortingService service = new SortingService(registry);
+        List<String> names = List.of("bubble", "quick");
+        List<Object> valid = List.of(person("Ala", 30), person("Ola", 25));
+        List<Object> mixed = List.of(person("Ala", 30), person("Ola", "25"));
+
+        assertThrows(InvalidObjectDataException.class, () -> service.sortObjects(names, List.of(), "age"));
+        assertThrows(InvalidObjectDataException.class, () -> service.sortObjects(names, valid, "salary"));
+        assertThrows(InvalidObjectDataException.class, () -> service.sortObjects(names, valid, " "));
+        assertThrows(InvalidObjectDataException.class, () -> service.sortObjects(names, mixed, "age"));
+
+        assertTrue(bubble.receivedLists.isEmpty());
+        assertTrue(quick.receivedLists.isEmpty());
+    }
+
+    @Test
+    void sortObjectsRejectsInvalidAlgorithmNames() {
+        SortingService service = new SortingService(registry);
+        List<Object> objects = List.of(person("Ala", 30));
+
+        assertThrows(IllegalArgumentException.class, () -> service.sortObjects(List.of(), objects, "age"));
+        assertThrows(UnknownAlgorithmException.class,
+                () -> service.sortObjects(List.of("bogosort"), objects, "age"));
+    }
+
+    @Test
+    void sortObjectsWorksWithAllRealAlgorithms() {
+        List<SortingAlgorithm> algorithms = List.of(new BubbleSort(), new InsertionSort(), new SelectionSort(),
+                new MergeSort(), new QuickSort(), new HeapSort());
+        SortingService service = new SortingService(new SortingAlgorithmRegistry(algorithms));
+        List<String> names = algorithms.stream().map(SortingAlgorithm::getName).collect(Collectors.toList());
+
+        Random random = new Random(42);
+        List<Object> objects = new ArrayList<>();
+        for (int i = 0; i < 200; i++) {
+            objects.add(person("p" + i, random.nextInt(20))); // dużo powtórzeń wieku
+        }
+        List<Object> expectedAges = valuesOf(objects, "age");
+        expectedAges.sort(null);
+
+        List<SortResult<Object>> results = service.sortObjects(names, objects, "age");
+
+        assertEquals(6, results.size());
+        for (SortResult<Object> result : results) {
+            // sprawdzamy kolejność kluczy; kolejność obiektów o równych kluczach zależy od algorytmu
+            assertEquals(expectedAges, valuesOf(result.getSortedData(), "age"), result.getAlgorithmName());
+            assertEquals(200, result.getSortedData().size());
+            assertTrue(result.getSortedData().containsAll(objects), result.getAlgorithmName());
+        }
     }
 }
