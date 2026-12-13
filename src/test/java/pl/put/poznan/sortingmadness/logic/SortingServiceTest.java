@@ -202,6 +202,22 @@ class SortingServiceTest {
         assertThrows(UnknownAlgorithmException.class, () -> service.sortValues(List.of("bogosort"), List.of(1)));
     }
 
+    @Test
+    void sortValuesFailsOnInvalidDataBeforeAnyAlgorithmRuns() {
+        SortingService service = new SortingService(registry);
+        List<String> names = List.of("bubble", "quick");
+
+        assertThrows(InvalidSortDataException.class, () -> service.sortValues(names, List.of()));
+        assertThrows(InvalidSortDataException.class, () -> service.sortValues(names, null));
+        assertThrows(InvalidSortDataException.class, () -> service.sortValues(names, List.of(1, "2")));
+        assertThrows(InvalidSortDataException.class, () -> service.sortValues(names, Arrays.asList((Object) null)));
+        assertThrows(InvalidSortDataException.class, () -> service.sortValues(names, List.of(true)));
+        assertThrows(InvalidSortDataException.class, () -> service.sortValues(names, List.of(Double.NaN)));
+
+        assertTrue(bubble.receivedLists.isEmpty());
+        assertTrue(quick.receivedLists.isEmpty());
+    }
+
     // --- sortObjects ---
 
     private static Map<String, Object> person(String name, Object age) {

@@ -1,5 +1,6 @@
 package pl.put.poznan.sortingmadness.logic;
 
+import java.util.List;
 import java.util.function.Function;
 
 /**
@@ -13,6 +14,37 @@ import java.util.function.Function;
 public final class DataValueValidator {
 
     private DataValueValidator() {
+    }
+
+    /**
+     * Sprawdza, czy prosty (jednowymiarowy) zbiór wartości nadaje się do sortowania.
+     *
+     * <p>Zbiór jest poprawny, gdy nie jest pusty, każdy element jest skończoną liczbą albo
+     * tekstem, a liczby nie są mieszane z tekstami. Lista nie jest modyfikowana.</p>
+     *
+     * @param values wartości do posortowania
+     * @throws InvalidSortDataException gdy zbiór jest {@code null} lub pusty, element jest
+     *         niepoprawny albo w zbiorze są jednocześnie liczby i teksty
+     */
+    public static void validateValues(List<?> values) {
+        if (values == null || values.isEmpty()) {
+            throw new InvalidSortDataException("Zbiór danych nie może być pusty");
+        }
+
+        boolean numbers = false;
+        for (int index = 0; index < values.size(); index++) {
+            Object value = values.get(index);
+            requireSupportedValue(value, "Element o indeksie " + index, InvalidSortDataException::new);
+            boolean isNumber = value instanceof Number;
+
+            if (index == 0) {
+                numbers = isNumber;
+            } else if (isNumber != numbers) {
+                throw new InvalidSortDataException("Zbiór musi zawierać wartości jednego rodzaju"
+                        + " (same liczby albo same teksty), ale element o indeksie " + index
+                        + " ma inny rodzaj wartości niż element o indeksie 0");
+            }
+        }
     }
 
     /**
