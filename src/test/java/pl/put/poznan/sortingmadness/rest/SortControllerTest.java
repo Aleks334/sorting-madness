@@ -26,7 +26,7 @@ class SortControllerTest {
         InvalidSortRequestException exception = assertThrows(InvalidSortRequestException.class,
                 () -> controller.sort(new SortRequest(List.of(1), List.of("unknown"))));
 
-        assertEquals("Algorithm names must be: bubble, insertion, selection, merge, quick or heap",
+        assertEquals("Algorithm names must be: bubble, insertion, selection, merge, quick, heap",
                 exception.getMessage());
     }
 

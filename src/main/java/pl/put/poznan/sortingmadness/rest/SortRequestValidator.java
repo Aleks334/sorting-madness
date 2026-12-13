@@ -8,7 +8,7 @@ import java.util.Set;
 
 public final class SortRequestValidator {
 
-    private static final Set<String> ALGORITHM_NAMES = Set.of(
+    private static final List<String> ALGORITHM_NAMES = List.of(
             "bubble", "insertion", "selection", "merge", "quick", "heap");
 
     private SortRequestValidator() {
@@ -26,17 +26,21 @@ public final class SortRequestValidator {
             throw new InvalidSortRequestException(
                     "Data must contain only finite numbers or only strings, without nulls or mixed types");
         }
+        if (stringsOnly && data.stream().anyMatch(value -> ((String) value).isBlank())) {
+            throw new InvalidSortRequestException("Text values must not be blank");
+        }
 
         List<String> algorithms = request.getAlgorithms();
         if (algorithms == null || algorithms.isEmpty() || algorithms.size() > ALGORITHM_NAMES.size()) {
-            throw new InvalidSortRequestException("Select between 1 and 6 algorithms");
+            throw new InvalidSortRequestException(
+                    "Select between 1 and " + ALGORITHM_NAMES.size() + " algorithms");
         }
 
         Set<String> selected = new HashSet<>();
         for (String algorithm : algorithms) {
             if (algorithm == null || !ALGORITHM_NAMES.contains(algorithm)) {
                 throw new InvalidSortRequestException(
-                        "Algorithm names must be: bubble, insertion, selection, merge, quick or heap");
+                        "Algorithm names must be: " + String.join(", ", ALGORITHM_NAMES));
             }
             if (!selected.add(algorithm)) {
                 throw new InvalidSortRequestException("Algorithm names must be unique");
