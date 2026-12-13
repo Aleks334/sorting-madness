@@ -1,4 +1,4 @@
-package pl.put.poznan.sortingmadness.logic;
+package pl.put.poznan.sortingmadness.logic.data;
 
 import java.math.BigDecimal;
 import java.util.Comparator;

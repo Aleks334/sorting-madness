@@ -1,4 +1,4 @@
-package pl.put.poznan.sortingmadness.logic;
+package pl.put.poznan.sortingmadness.logic.data;
 
 import java.util.List;
 import java.util.function.Function;

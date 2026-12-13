@@ -9,6 +9,15 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.LongSupplier;
 
+import pl.put.poznan.sortingmadness.logic.algorithm.SortingAlgorithm;
+import pl.put.poznan.sortingmadness.logic.algorithm.SortingAlgorithmRegistry;
+import pl.put.poznan.sortingmadness.logic.algorithm.UnknownAlgorithmException;
+import pl.put.poznan.sortingmadness.logic.data.DataValueComparator;
+import pl.put.poznan.sortingmadness.logic.data.DataValueValidator;
+import pl.put.poznan.sortingmadness.logic.data.InvalidObjectDataException;
+import pl.put.poznan.sortingmadness.logic.data.InvalidSortDataException;
+import pl.put.poznan.sortingmadness.logic.data.ObjectPropertyExtractor;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

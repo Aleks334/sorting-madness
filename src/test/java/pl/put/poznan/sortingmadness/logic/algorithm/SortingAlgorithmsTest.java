@@ -1,4 +1,4 @@
-package pl.put.poznan.sortingmadness.logic;
+package pl.put.poznan.sortingmadness.logic.algorithm;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import java.util.stream.Stream;
+
+import pl.put.poznan.sortingmadness.logic.data.DataValueComparator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

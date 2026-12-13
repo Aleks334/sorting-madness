@@ -1,4 +1,4 @@
-package pl.put.poznan.sortingmadness.logic;
+package pl.put.poznan.sortingmadness.logic.data;
 
 /**
  * Zgłaszany, gdy dane do posortowania są niepoprawne (np. pusty zbiór, wartość {@code null},
@@ -6,7 +6,8 @@ package pl.put.poznan.sortingmadness.logic;
  *
  * <p>Jest wspólną klasą bazową dla błędów walidacji danych wejściowych - zarówno prostych
  * zbiorów wartości, jak i list obiektów ({@link InvalidObjectDataException}). Dziedziczy po
- * {@link IllegalArgumentException}, tak jak {@link UnknownAlgorithmException}, więc warstwa
+ * {@link IllegalArgumentException}, tak jak
+ * {@link pl.put.poznan.sortingmadness.logic.algorithm.UnknownAlgorithmException}, więc warstwa
  * REST może zamienić go na odpowiedź HTTP 400, a komunikat z {@link #getMessage()} nadaje się
  * do pokazania użytkownikowi.</p>
  */

@@ -1,4 +1,4 @@
-package pl.put.poznan.sortingmadness.logic;
+package pl.put.poznan.sortingmadness.logic.algorithm;
 
 import java.util.Collections;
 import java.util.HashMap;

@@ -1,4 +1,4 @@
-package pl.put.poznan.sortingmadness.logic;
+package pl.put.poznan.sortingmadness.logic.data;
 
 /**
  * Zgłaszany, gdy lista obiektów do posortowania albo nazwa własności, według której

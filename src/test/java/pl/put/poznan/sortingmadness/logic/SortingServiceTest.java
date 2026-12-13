@@ -11,6 +11,18 @@ import java.util.Random;
 import java.util.function.LongSupplier;
 import java.util.stream.Collectors;
 
+import pl.put.poznan.sortingmadness.logic.algorithm.BubbleSort;
+import pl.put.poznan.sortingmadness.logic.algorithm.HeapSort;
+import pl.put.poznan.sortingmadness.logic.algorithm.InsertionSort;
+import pl.put.poznan.sortingmadness.logic.algorithm.MergeSort;
+import pl.put.poznan.sortingmadness.logic.algorithm.QuickSort;
+import pl.put.poznan.sortingmadness.logic.algorithm.SelectionSort;
+import pl.put.poznan.sortingmadness.logic.algorithm.SortingAlgorithm;
+import pl.put.poznan.sortingmadness.logic.algorithm.SortingAlgorithmRegistry;
+import pl.put.poznan.sortingmadness.logic.algorithm.UnknownAlgorithmException;
+import pl.put.poznan.sortingmadness.logic.data.InvalidObjectDataException;
+import pl.put.poznan.sortingmadness.logic.data.InvalidSortDataException;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
