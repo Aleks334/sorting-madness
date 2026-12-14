@@ -1,0 +1,87 @@
+@startuml
+!pragma layout smetana
+left to right direction
+
+title Sorting Madness — główne klasy
+skinparam monochrome true
+skinparam shadowing false
+skinparam dpi 140
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide circle
+hide empty members
+
+package "rest" {
+    class SortController {
+        -sortingService: SortingService
+        +sort(request: SortRequest): SortResponse
+    }
+    class SortRequestValidator {
+        {static} +validate(request: SortRequest): void
+    }
+    class SortExceptionHandler {
+        +handleInvalidRequest(exception): Map
+        +handleInvalidSortData(exception): Map
+        +handleUnreadableRequest(exception): Map
+    }
+}
+
+package "rest.dto" {
+    class SortRequest {
+        -data: List<Object>
+        -algorithms: List<String>
+        -property: String
+    }
+    class SortResponse {
+        -data: List<Object>
+        -timings: List<AlgorithmTiming>
+    }
+    class AlgorithmTiming {
+        -algorithm: String
+        -timeMs: double
+    }
+}
+
+package "logic" {
+    class SortingService {
+        -registry: SortingAlgorithmRegistry
+        +sort(algorithmNames, data, comparator): List<SortResult>
+        +sortValues(algorithmNames, values): List<SortResult>
+        +sortObjects(algorithmNames, objects, property): List<SortResult>
+    }
+    class "SortResult<T>" as SortResult {
+        -algorithmName: String
+        -sortedData: List<T>
+        -executionTimeNanos: long
+        +getExecutionTimeMillis(): double
+    }
+}
+
+package "logic.algorithm" {
+    class SortingAlgorithmRegistry {
+        -algorithmsByName: Map<String, SortingAlgorithm>
+        +get(name): SortingAlgorithm
+        +contains(name): boolean
+        +getAvailableNames(): Set<String>
+    }
+    interface SortingAlgorithm {
+        +getName(): String
+        +sort(data, comparator): void
+    }
+}
+
+SortController --> SortingService
+SortController ..> SortRequestValidator
+SortController ..> SortRequest : przyjmuje
+SortController ..> SortResponse : zwraca
+SortExceptionHandler ..> SortController : obsługuje błędy
+SortRequestValidator ..> SortRequest
+SortResponse "1" o-- "0..*" AlgorithmTiming
+SortingService --> SortingAlgorithmRegistry
+SortingService ..> SortResult : tworzy
+SortingAlgorithmRegistry "1" o-- "0..*" SortingAlgorithm
+SortingService ..> SortingAlgorithm : uruchamia
+
+@enduml
