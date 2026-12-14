@@ -14,11 +14,13 @@ import pl.put.poznan.sortingmadness.rest.dto.SortResponse;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Udostępnia endpoint sortowania {@code POST /api/sort} w formacie JSON.
  *
- * <p>Żądania są sprawdzane przed przekazaniem do serwisu sortowania.
+ * <p>Reguły API są sprawdzane w kontrolerze, a poprawność danych i wyboru
+ * algorytmów w serwisie sortowania.
  * Niepoprawne dane powodują odpowiedź HTTP 400 z polem {@code message}
  * w formacie JSON, obsługiwaną przez {@link SortExceptionHandler}.
  * Poprawne żądania zwracają jeden posortowany zbiór danych oraz czasy wykonania
@@ -64,9 +66,11 @@ public class SortController {
             produces = MediaType.APPLICATION_JSON_VALUE)
     public SortResponse sort(@RequestBody SortRequest request) {
         SortRequestValidator.validate(request);
-        List<SortResult<Object>> results = request.getProperty() == null
-                ? sortingService.sortValues(request.getAlgorithms(), request.getData())
-                : sortingService.sortObjects(request.getAlgorithms(), request.getData(), request.getProperty());
+        boolean objects = request.getProperty() != null || (request.getData() != null
+                && request.getData().stream().anyMatch(value -> value instanceof Map));
+        List<SortResult<Object>> results = objects
+                ? sortingService.sortObjects(request.getAlgorithms(), request.getData(), request.getProperty())
+                : sortingService.sortValues(request.getAlgorithms(), request.getData());
         List<AlgorithmTiming> timings = new ArrayList<>();
         for (SortResult<Object> result : results) {
             timings.add(new AlgorithmTiming(result.getAlgorithmName(), result.getExecutionTimeMillis()));
