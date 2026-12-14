@@ -2,181 +2,86 @@
 !pragma layout smetana
 left to right direction
 
-title Sorting Madness — diagram klas
-caption Gałąź UML · klasy produkcyjne · pakiet bazowy: pl.put.poznan.sortingmadness
-
-skinparam backgroundColor #FFFFFF
+title Sorting Madness — główne klasy
+skinparam monochrome true
 skinparam shadowing false
-skinparam roundcorner 8
 skinparam dpi 140
 skinparam defaultFontName SansSerif
 skinparam defaultFontSize 13
 skinparam classAttributeIconSize 0
 skinparam packageStyle rectangle
-skinparam ArrowColor #475569
-skinparam packageBorderColor #94A3B8
-skinparam classBorderColor #475569
-skinparam classBackgroundColor #FFFFFF
-skinparam classHeaderBackgroundColor #E2E8F0
 hide circle
 hide empty members
 
-package "app" #F1F5F9 {
-    class SortingMadnessApplication <<SpringBootApplication>> {
-        {static} +main(args: String[]): void
-    }
-    note bottom of SortingMadnessApplication
-        Uruchamia aplikację Spring Boot.
-        Skanuje pakiety rest i logic.
-    end note
-}
-
-package "rest" #EFF6FF {
-    class SortController <<RestController>> {
+package "rest" {
+    class SortController {
         -sortingService: SortingService
         +sort(request: SortRequest): SortResponse
     }
-    class SortRequestValidator <<utility, final>> {
+    class SortRequestValidator {
         {static} +validate(request: SortRequest): void
     }
-    class SortExceptionHandler <<RestControllerAdvice>> {
-        +handleInvalidRequest(exception: InvalidSortRequestException): Map<String, String>
-        +handleInvalidSortData(exception: IllegalArgumentException): Map<String, String>
-        +handleUnreadableRequest(exception: HttpMessageNotReadableException): Map<String, String>
+    class SortExceptionHandler {
+        +handleInvalidRequest(exception): Map
+        +handleInvalidSortData(exception): Map
+        +handleUnreadableRequest(exception): Map
     }
-    class InvalidSortRequestException
-
-    package "dto" #DBEAFE {
-        class SortRequest <<DTO>> {
-            -data: List<Object>
-            -algorithms: List<String>
-            -property: String
-        }
-        class SortResponse <<DTO>> {
-            -data: List<Object>
-            -timings: List<AlgorithmTiming>
-        }
-        class AlgorithmTiming <<DTO>> {
-            -algorithm: String
-            -timeMs: double
-        }
-    }
-
-    note top of SortController
-        POST /api/sort
-        Liczby i teksty → sortValues(...)
-        Obiekty → sortObjects(..., property)
-    end note
 }
 
-package "logic" #F0FDF4 {
-    class SortingService <<Service>> {
-        -registry: SortingAlgorithmRegistry
-        -nanoTime: LongSupplier
-        +<T> sort(algorithmNames: List<String>, data: List<T>, comparator: Comparator<? super T>): List<SortResult<T>>
-        +<T> sortValues(algorithmNames: List<String>, values: List<T>): List<SortResult<T>>
-        +sortObjects(algorithmNames: List<String>, objects: List<?>, property: String): List<SortResult<Object>>
+package "rest.dto" {
+    class SortRequest {
+        -data: List<Object>
+        -algorithms: List<String>
+        -property: String
     }
-    class "SortResult<T>" as SortResult <<immutable, final>> {
+    class SortResponse {
+        -data: List<Object>
+        -timings: List<AlgorithmTiming>
+    }
+    class AlgorithmTiming {
+        -algorithm: String
+        -timeMs: double
+    }
+}
+
+package "logic" {
+    class SortingService {
+        -registry: SortingAlgorithmRegistry
+        +sort(algorithmNames, data, comparator): List<SortResult>
+        +sortValues(algorithmNames, values): List<SortResult>
+        +sortObjects(algorithmNames, objects, property): List<SortResult>
+    }
+    class "SortResult<T>" as SortResult {
         -algorithmName: String
         -sortedData: List<T>
         -executionTimeNanos: long
         +getExecutionTimeMillis(): double
     }
+}
 
-    package "algorithm" #DCFCE7 {
-        interface SortingAlgorithm {
-            +getName(): String
-            +<T> sort(data: List<T>, comparator: Comparator<? super T>): void
-        }
-        class SortingAlgorithmRegistry <<Component>> {
-            -algorithmsByName: Map<String, SortingAlgorithm>
-            +get(name: String): SortingAlgorithm
-            +contains(name: String): boolean
-            +getAvailableNames(): Set<String>
-        }
-        class BubbleSort <<Component>>
-        class InsertionSort <<Component>>
-        class SelectionSort <<Component>>
-        class MergeSort <<Component>>
-        class QuickSort <<Component>>
-        class HeapSort <<Component>>
-        class UnknownAlgorithmException
+package "logic.algorithm" {
+    class SortingAlgorithmRegistry {
+        -algorithmsByName: Map<String, SortingAlgorithm>
+        +get(name): SortingAlgorithm
+        +contains(name): boolean
+        +getAvailableNames(): Set<String>
     }
-
-    package "data" #FEF9C3 {
-        class DataValueValidator <<utility, final>> {
-            {static} +validateValues(values: List<?>): void
-            {static} ~requireSupportedValue(value: Object, subject: String, error: Function): void
-            {static} ~describeType(value: Object): String
-        }
-        class ObjectPropertyExtractor <<utility, final>> {
-            {static} +extractValues(objects: List<?>, property: String): List<Object>
-        }
-        class DataValueComparator <<final>> {
-            {static} +INSTANCE: DataValueComparator
-            +compare(a: Object, b: Object): int
-        }
-        class InvalidSortDataException
-        class InvalidObjectDataException
+    interface SortingAlgorithm {
+        +getName(): String
+        +sort(data, comparator): void
     }
 }
 
-package "Typy zewnętrzne" #F8FAFC {
-    interface "Comparator<T>" as Comparator <<JDK>>
-    class RuntimeException <<JDK>>
-    class IllegalArgumentException <<JDK>>
-    class HttpMessageNotReadableException <<Spring>>
-}
-
-SortController --> "1" SortingService : sortingService
-SortController ..> SortRequestValidator : reguły API
+SortController --> SortingService
+SortController ..> SortRequestValidator
 SortController ..> SortRequest : przyjmuje
-SortController ..> SortResponse : tworzy
-SortController ..> AlgorithmTiming : tworzy
-SortController ..> SortResult : odczytuje wyniki
+SortController ..> SortResponse : zwraca
+SortExceptionHandler ..> SortController : obsługuje błędy
 SortRequestValidator ..> SortRequest
-SortRequestValidator ..> InvalidSortRequestException : zgłasza
-SortResponse "1" o-- "0..*" AlgorithmTiming : timings
-
-SortingService --> "1" SortingAlgorithmRegistry : registry
-SortingService ..> SortingAlgorithm : uruchamia
+SortResponse "1" o-- "0..*" AlgorithmTiming
+SortingService --> SortingAlgorithmRegistry
 SortingService ..> SortResult : tworzy
-SortingService ..> DataValueValidator : waliduje wartości
-SortingService ..> ObjectPropertyExtractor : waliduje obiekty
-SortingService ..> DataValueComparator : porównuje wartości
-SortingAlgorithmRegistry "1" o-- "0..*" SortingAlgorithm : zarejestrowane strategie
-SortingAlgorithmRegistry ..> UnknownAlgorithmException : zgłasza
+SortingAlgorithmRegistry "1" o-- "0..*" SortingAlgorithm
+SortingService ..> SortingAlgorithm : uruchamia
 
-SortingAlgorithm <|.. BubbleSort
-SortingAlgorithm <|.. InsertionSort
-SortingAlgorithm <|.. SelectionSort
-SortingAlgorithm <|.. MergeSort
-SortingAlgorithm <|.. QuickSort
-SortingAlgorithm <|.. HeapSort
-SortingAlgorithm ..> Comparator : używa
-Comparator <|.. DataValueComparator
-ObjectPropertyExtractor ..> DataValueValidator : sprawdza własność
-ObjectPropertyExtractor ..> InvalidObjectDataException : zgłasza
-DataValueValidator ..> InvalidSortDataException : zgłasza
-
-RuntimeException <|-- IllegalArgumentException
-RuntimeException <|-- InvalidSortRequestException
-IllegalArgumentException <|-- UnknownAlgorithmException
-IllegalArgumentException <|-- InvalidSortDataException
-InvalidSortDataException <|-- InvalidObjectDataException
-SortExceptionHandler ..> IllegalArgumentException : HTTP 400
-SortExceptionHandler ..> InvalidSortRequestException : HTTP 400
-SortExceptionHandler ..> HttpMessageNotReadableException : HTTP 400
-
-legend bottom left
-    |= Zapis |= Znaczenie |
-    | Linia ciągła, pusty trójkąt | dziedziczenie |
-    | Linia przerywana, pusty trójkąt | implementacja interfejsu |
-    | Linia ciągła, strzałka | referencja do obiektu |
-    | Pusty romb | agregacja |
-    | Linia przerywana, strzałka | zależność |
-    Pokazano główne pola i metody; bez konstruktorów, akcesorów i prywatnych metod pomocniczych.
-    Metody algorytmów są określone przez interfejs SortingAlgorithm.
-endlegend
 @enduml
