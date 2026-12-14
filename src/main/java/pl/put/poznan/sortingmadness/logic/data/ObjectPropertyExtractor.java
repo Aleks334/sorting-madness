@@ -1,4 +1,4 @@
-package pl.put.poznan.sortingmadness.logic;
+package pl.put.poznan.sortingmadness.logic.data;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -77,7 +77,7 @@ public final class ObjectPropertyExtractor {
     private static Object readValue(Object element, int index, String property) {
         if (!(element instanceof Map)) {
             throw new InvalidObjectDataException("Element o indeksie " + index
-                    + " nie jest obiektem (" + describeType(element) + ")");
+                    + " nie jest obiektem (" + DataValueValidator.describeType(element) + ")");
         }
 
         Map<?, ?> object = (Map<?, ?>) element;
@@ -87,32 +87,10 @@ public final class ObjectPropertyExtractor {
         }
 
         Object value = object.get(property);
-        if (value == null) {
-            throw new InvalidObjectDataException("Własność '" + property
-                    + "' w elemencie o indeksie " + index + " ma wartość null");
-        }
-        if (value instanceof Number) {
-            if (!isFinite((Number) value)) {
-                throw new InvalidObjectDataException("Własność '" + property
-                        + "' w elemencie o indeksie " + index + " nie jest skończoną liczbą (" + value + ")");
-            }
-        } else if (!(value instanceof String)) {
-            throw new InvalidObjectDataException("Własność '" + property
-                    + "' w elemencie o indeksie " + index + " ma nieobsługiwany typ ("
-                    + describeType(value) + "); dozwolone są liczby i teksty");
-        }
+        DataValueValidator.requireSupportedValue(value,
+                "Własność '" + property + "' w elemencie o indeksie " + index,
+                InvalidObjectDataException::new);
 
         return value;
-    }
-
-    private static boolean isFinite(Number number) {
-        if (number instanceof Double || number instanceof Float) {
-            return Double.isFinite(number.doubleValue());
-        }
-        return true;
-    }
-
-    private static String describeType(Object value) {
-        return value == null ? "null" : value.getClass().getSimpleName();
     }
 }

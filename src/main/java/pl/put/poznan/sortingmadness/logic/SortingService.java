@@ -9,6 +9,15 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.LongSupplier;
 
+import pl.put.poznan.sortingmadness.logic.algorithm.SortingAlgorithm;
+import pl.put.poznan.sortingmadness.logic.algorithm.SortingAlgorithmRegistry;
+import pl.put.poznan.sortingmadness.logic.algorithm.UnknownAlgorithmException;
+import pl.put.poznan.sortingmadness.logic.data.DataValueComparator;
+import pl.put.poznan.sortingmadness.logic.data.DataValueValidator;
+import pl.put.poznan.sortingmadness.logic.data.InvalidObjectDataException;
+import pl.put.poznan.sortingmadness.logic.data.InvalidSortDataException;
+import pl.put.poznan.sortingmadness.logic.data.ObjectPropertyExtractor;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -21,11 +30,9 @@ import org.springframework.stereotype.Service;
  *
  * <p>Klasa jest fasadą domeny dla warstwy REST: {@link #sortValues(List, List)} sortuje proste
  * zbiory liczb albo tekstów, a {@link #sortObjects(List, List, String)} listy obiektów według
- * wybranej własności. Obie metody delegują do {@link #sort(List, List, Comparator)}.</p>
+ * wybranej własności. Obie metody walidują dane przed uruchomieniem algorytmów, a potem
+ * delegują do {@link #sort(List, List, Comparator)}.</p>
  *
- * <p>Pomiar to pojedynczy czas zegarowy ({@link System#nanoTime()}) bez rozgrzewki JIT,
- * więc jest orientacyjny - nadaje się do porównania algorytmów w obrębie jednego wywołania,
- * a nie jako dokładny benchmark.</p>
  */
 @Service
 public class SortingService {
@@ -96,18 +103,21 @@ public class SortingService {
     /**
      * Sortuje prosty (jednowymiarowy) zbiór danych: same liczby albo same teksty.
      *
-     * <p>Liczby są porównywane numerycznie, a teksty leksykograficznie
-     * (zob. {@link DataValueComparator}). Na razie metoda nie waliduje danych ponad to,
-     * co robi {@link #sort(List, List, Comparator)}.</p>
+     * <p>Zanim ruszy jakikolwiek algorytm, dane są walidowane przez {@link DataValueValidator},
+     * więc błąd w danych nie wyjdzie dopiero w trakcie sortowania. Liczby są porównywane
+     * numerycznie, a teksty leksykograficznie (zob. {@link DataValueComparator}).</p>
      *
      * @param algorithmNames nazwy algorytmów bez powtórzeń
      * @param values dane do posortowania (nie są modyfikowane)
      * @param <T> typ elementów listy
      * @return wyniki w kolejności podanych nazw
+     * @throws InvalidSortDataException gdy zbiór danych jest pusty, zawiera {@code null},
+     *         nieskończoną liczbę, nieobsługiwany typ albo miesza liczby z tekstami
      * @throws IllegalArgumentException gdy lista nazw jest {@code null}, pusta lub zawiera powtórzenia
      * @throws UnknownAlgorithmException gdy którakolwiek nazwa nie istnieje w rejestrze
      */
     public <T> List<SortResult<T>> sortValues(List<String> algorithmNames, List<T> values) {
+        DataValueValidator.validateValues(values);
         return sort(algorithmNames, values, DataValueComparator.INSTANCE);
     }
 
