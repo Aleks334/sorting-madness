@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Sorting Madness API",
-    "description": "Four API usage examples. Import into Postman and set baseUrl if the server is not at http://localhost:8080. The first three requests return HTTP 200 with one sorted data array and per-algorithm timings in milliseconds. The mixed-data example returns HTTP 400 with a JSON message. Edge cases are covered by unit tests.",
+    "description": "API usage examples for numbers, text and objects. Import into Postman and set baseUrl if the server is not at http://localhost:8080. Object arrays require a property name. Valid requests return HTTP 200 with one sorted data array and per-algorithm timings in milliseconds. The mixed-data example returns HTTP 400 with a JSON message. Edge cases are covered by unit tests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -118,6 +118,37 @@
         "body": {
           "mode": "raw",
           "raw": "{\n  \"data\": [\n    1,\n    \"a\"\n  ],\n  \"algorithms\": [\n    \"bubble\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/sort",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "sort"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Objects - numeric property",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"data\": [\n    {\n      \"name\": \"Jan\",\n      \"age\": 30\n    },\n    {\n      \"name\": \"Ala\",\n      \"age\": 20.5\n    }\n  ],\n  \"algorithms\": [\n    \"bubble\",\n    \"insertion\",\n    \"selection\",\n    \"merge\",\n    \"quick\",\n    \"heap\"\n  ],\n  \"property\": \"age\"\n}",
           "options": {
             "raw": {
               "language": "json"

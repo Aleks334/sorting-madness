@@ -6,7 +6,9 @@ import java.util.List;
  * Odpowiedź JSON zawierająca jeden posortowany zbiór danych i czasy algorytmów.
  *
  * <p>Tablica {@code data} zawiera liczby w kolejności rosnącej albo teksty
- * w kolejności leksykograficznej. Tablica {@code timings} zawiera jeden pomiar
+ * w kolejności leksykograficznej albo pełne obiekty uporządkowane według wskazanej
+ * własności. Zbiór danych pochodzi z wyniku pierwszego wybranego algorytmu.
+ * Tablica {@code timings} zawiera jeden pomiar
  * dla każdego wybranego algorytmu, w kolejności z żądania. Posortowany zbiór
  * danych jest zwracany tylko raz, wspólnie dla wszystkich algorytmów.</p>
  *
@@ -45,7 +47,7 @@ public class SortResponse {
     /**
      * Ustawia posortowane dane bez kopiowania ani walidacji.
      *
-     * @param data liczby w kolejności rosnącej albo teksty w kolejności leksykograficznej
+     * @param data posortowane liczby, teksty albo pełne obiekty
      */
     public void setData(List<Object> data) {
         this.data = data;

@@ -1,6 +1,8 @@
 package pl.put.poznan.sortingmadness.rest;
 
 import org.junit.jupiter.api.Test;
+import pl.put.poznan.sortingmadness.logic.data.InvalidObjectDataException;
+import pl.put.poznan.sortingmadness.logic.data.InvalidSortDataException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpInputMessage;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -21,6 +23,14 @@ class SortExceptionHandlerTest {
                 new InvalidSortRequestException("Data must not be empty"));
 
         assertEquals(Map.of("message", "Data must not be empty"), response);
+    }
+
+    @Test
+    void returnsDomainValidationMessagesForObjectsAndValues() {
+        assertEquals(Map.of("message", "Missing property"),
+                handler.handleInvalidSortData(new InvalidObjectDataException("Missing property")));
+        assertEquals(Map.of("message", "Mixed types"),
+                handler.handleInvalidSortData(new InvalidSortDataException("Mixed types")));
     }
 
     @Test

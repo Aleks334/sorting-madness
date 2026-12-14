@@ -1,6 +1,7 @@
 package pl.put.poznan.sortingmadness.rest;
 
 import org.junit.jupiter.api.Test;
+import pl.put.poznan.sortingmadness.logic.data.InvalidObjectDataException;
 import pl.put.poznan.sortingmadness.rest.dto.SortRequest;
 
 import java.math.BigDecimal;
@@ -30,11 +31,11 @@ class SortRequestValidatorTest {
         List<List<Object>> invalidData = List.of(
                 List.of(1, "a"), List.of("1", 1),
                 Collections.singletonList(null), Arrays.asList(1, null), Arrays.asList("a", null),
-                List.of(true), List.of(Map.of("value", 1)), List.of(List.of(1, 2)));
+                List.of(true), List.of(1, Map.of("value", 1)), List.of("a", Map.of("value", 1)), List.of(List.of(1, 2)));
 
         for (List<Object> data : invalidData) {
             assertInvalid(new SortRequest(data, List.of("bubble")),
-                    "Data must contain only finite numbers or only strings, without nulls or mixed types");
+                    "Data must contain only finite numbers, only strings or only objects, without nulls or mixed types");
         }
     }
 
@@ -43,7 +44,7 @@ class SortRequestValidatorTest {
         for (Number value : List.of(Double.NaN, Double.POSITIVE_INFINITY, Double.NEGATIVE_INFINITY,
                 Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY)) {
             assertInvalid(new SortRequest(List.of(value), List.of("bubble")),
-                    "Data must contain only finite numbers or only strings, without nulls or mixed types");
+                    "Data must contain only finite numbers, only strings or only objects, without nulls or mixed types");
         }
     }
 
@@ -118,6 +119,47 @@ class SortRequestValidatorTest {
         assertSame(ALGORITHMS, request.getAlgorithms());
         assertEquals(List.of(3, -1L, 2.5f, 4.25,
                 new BigDecimal("1.234567890123456789"), new BigInteger("9007199254740993")), data);
+    }
+
+    @Test
+    void acceptsObjectsWithNumericOrTextProperty() {
+        assertDoesNotThrow(() -> SortRequestValidator.validate(new SortRequest(
+                List.of(Map.of("age", 20), Map.of("age", 30.5)), ALGORITHMS, "age")));
+        assertDoesNotThrow(() -> SortRequestValidator.validate(new SortRequest(
+                List.of(Map.of("name", "Ala"), Map.of("name", "Jan")), ALGORITHMS, "name")));
+    }
+
+    @Test
+    void rejectsMissingOrBlankPropertyForObjects() {
+        for (String property : Arrays.asList(null, "", " ", "\t")) {
+            assertThrows(InvalidObjectDataException.class, () -> SortRequestValidator.validate(
+                    new SortRequest(List.of(Map.of("age", 20)), ALGORITHMS, property)));
+        }
+    }
+
+    @Test
+    void rejectsPropertyForNonObjectData() {
+        assertInvalid(new SortRequest(List.of(1, 2), ALGORITHMS, "age"),
+                "Property is only supported for an array of objects");
+        assertInvalid(new SortRequest(List.of("ala", "kot"), ALGORITHMS, "name"),
+                "Property is only supported for an array of objects");
+    }
+
+    @Test
+    void rejectsInvalidObjectPropertyValues() {
+        List<List<Object>> invalid = List.of(
+                List.of(Map.of("name", "Ala")),
+                List.of(Collections.singletonMap("age", null)),
+                List.of(Map.of("age", true)),
+                List.of(Map.of("age", Map.of("value", 1))),
+                List.of(Map.of("age", Double.POSITIVE_INFINITY)),
+                List.of(Map.of("age", 1), Map.of("age", "two")));
+        for (List<Object> data : invalid) {
+            assertThrows(InvalidObjectDataException.class,
+                    () -> SortRequestValidator.validate(new SortRequest(data, ALGORITHMS, "age")));
+        }
+        assertInvalid(new SortRequest(List.of(Map.of("name", " ")), ALGORITHMS, "name"),
+                "Text values must not be blank");
     }
 
     private void assertInvalid(SortRequest request, String expectedMessage) {
