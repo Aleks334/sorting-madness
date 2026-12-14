@@ -75,6 +75,16 @@ class SortingAlgorithmsTest {
         assertEquals(List.of(1, 2, 3, 4, 5), data);
     }
 
+    @ParameterizedTest(name = "{0}: unsorted with negatives and duplicates")
+    @MethodSource("allAlgorithms")
+    void sortsUnsortedIntegersWithNegativesAndDuplicates(SortingAlgorithm algorithm) {
+        List<Integer> data = new ArrayList<>(List.of(3, -1, 4, 1, 5, -9, 2, 6, 5, 3, 0, -1));
+
+        algorithm.sort(data, Comparator.naturalOrder());
+
+        assertEquals(List.of(-9, -1, -1, 0, 1, 2, 3, 3, 4, 5, 5, 6), data);
+    }
+
     @ParameterizedTest(name = "{0}: reverse sorted")
     @MethodSource("allAlgorithms")
     void sortsReverseSortedIntegers(SortingAlgorithm algorithm) {
