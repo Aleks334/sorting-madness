@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import pl.put.poznan.sortingmadness.logic.DataValueComparator;
+import pl.put.poznan.sortingmadness.logic.data.DataValueComparator;
 import pl.put.poznan.sortingmadness.logic.SortResult;
 import pl.put.poznan.sortingmadness.logic.SortingService;
 import pl.put.poznan.sortingmadness.rest.dto.AlgorithmTiming;

@@ -1,9 +1,9 @@
 package pl.put.poznan.sortingmadness.rest;
 
 import org.junit.jupiter.api.Test;
-import pl.put.poznan.sortingmadness.logic.DataValueComparator;
+import pl.put.poznan.sortingmadness.logic.data.DataValueComparator;
 import pl.put.poznan.sortingmadness.logic.SortResult;
-import pl.put.poznan.sortingmadness.logic.SortingAlgorithmRegistry;
+import pl.put.poznan.sortingmadness.logic.algorithm.SortingAlgorithmRegistry;
 import pl.put.poznan.sortingmadness.logic.SortingService;
 import pl.put.poznan.sortingmadness.rest.dto.SortRequest;
 import pl.put.poznan.sortingmadness.rest.dto.SortResponse;
